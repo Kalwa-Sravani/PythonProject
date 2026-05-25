@@ -1,6 +1,25 @@
 import tkinter as tk
 from tkinter import ttk
-from Project1 import perform_operation
+
+
+def perform_operation(a, b, op):
+    if op == '+':
+        return a + b
+    if op == '-':
+        return a - b
+    if op == '*':
+        return a * b
+    if op == '/':
+        if b == 0:
+            raise ZeroDivisionError('Cannot divide by zero.')
+        return a / b
+    if op == '%':
+        if b == 0:
+            raise ZeroDivisionError('Cannot modulo by zero.')
+        return a % b
+    if op in ('**', '^'):
+        return a ** b
+    raise ValueError(f'Unsupported operation: {op}')
 
 
 class CalculatorGUI(tk.Tk):
@@ -34,6 +53,8 @@ class CalculatorGUI(tk.Tk):
         ttk.Label(frm, text='Result:').grid(row=4, column=0, sticky='w', pady=(8, 0))
         ttk.Label(frm, textvariable=self.result_var, foreground='blue').grid(row=4, column=1, sticky='w', pady=(8, 0))
 
+        self.bind('<Return>', lambda event: self.calculate())
+
     def calculate(self):
         try:
             a = float(self.a_var.get())
@@ -44,11 +65,11 @@ class CalculatorGUI(tk.Tk):
 
         op = self.op_var.get()
         try:
-            res = perform_operation(a, b, op)
-        except Exception as e:
-            self.result_var.set(f'Error: {e}')
+            result = perform_operation(a, b, op)
+        except Exception as exc:
+            self.result_var.set(f'Error: {exc}')
         else:
-            self.result_var.set(str(res))
+            self.result_var.set(str(result))
 
 
 def main():
