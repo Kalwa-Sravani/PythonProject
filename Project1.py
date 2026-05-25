@@ -1,101 +1,60 @@
-# Simple Python calculator supporting multiple operations (keyboard input)
-import argparse
+import tkinter as tk
+from tkinter import ttk
+from Project1 import perform_operation
 
 
-def get_number(prompt):
-	while True:
-		try:
-			return float(input(prompt))
-		except ValueError:
-			print("Invalid input. Please enter a numeric value.")
+class CalculatorGUI(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title('Simple Calculator')
+        self.resizable(False, False)
+        self.create_widgets()
 
+    def create_widgets(self):
+        frm = ttk.Frame(self, padding=12)
+        frm.grid(row=0, column=0)
 
-def perform_operation(a, b, op):
-	if op == '+':
-		return a + b
-	if op == '-':
-		return a - b
-	if op == '*':
-		return a * b
-	if op == '/':
-		if b == 0:
-			raise ZeroDivisionError("Division by zero is not allowed.")
-		return a / b
-	if op == '%':
-		if b == 0:
-			raise ZeroDivisionError("Modulo by zero is not allowed.")
-		return a % b
-	if op == '**' or op == '^':
-		return a ** b
-	raise ValueError(f"Unsupported operation: {op}")
+        ttk.Label(frm, text='First number:').grid(row=0, column=0, sticky='w')
+        self.a_var = tk.StringVar()
+        ttk.Entry(frm, textvariable=self.a_var, width=20).grid(row=0, column=1)
 
+        ttk.Label(frm, text='Second number:').grid(row=1, column=0, sticky='w')
+        self.b_var = tk.StringVar()
+        ttk.Entry(frm, textvariable=self.b_var, width=20).grid(row=1, column=1)
 
-def interactive_mode():
-	ops = {
-		'1': '+',
-		'2': '-',
-		'3': '*',
-		'4': '/',
-		'5': '%',
-		'6': '**'
-	}
+        ttk.Label(frm, text='Operation:').grid(row=2, column=0, sticky='w')
+        self.op_var = tk.StringVar(value='+')
+        ops = ['+', '-', '*', '/', '%', '**']
+        ttk.Combobox(frm, textvariable=self.op_var, values=ops, state='readonly', width=17).grid(row=2, column=1)
 
-	while True:
-		print('\nChoose an operation:')
-		print(' 1) Addition (+)')
-		print(' 2) Subtraction (-)')
-		print(' 3) Multiplication (*)')
-		print(' 4) Division (/)')
-		print(' 5) Modulo (%)')
-		print(' 6) Exponentiation (**)')
-		print(' q) Quit')
+        self.calc_btn = ttk.Button(frm, text='Calculate', command=self.calculate)
+        self.calc_btn.grid(row=3, column=0, columnspan=2, pady=(8, 0))
 
-		choice = input('Enter choice: ').strip()
-		if choice.lower() == 'q':
-			print('Goodbye!')
-			break
-		op = ops.get(choice)
-		if not op:
-			print('Invalid choice, please select a valid option.')
-			continue
+        self.result_var = tk.StringVar()
+        ttk.Label(frm, text='Result:').grid(row=4, column=0, sticky='w', pady=(8, 0))
+        ttk.Label(frm, textvariable=self.result_var, foreground='blue').grid(row=4, column=1, sticky='w', pady=(8, 0))
 
-		a = get_number('Enter the first number: ')
-		b = get_number('Enter the second number: ')
-		try:
-			result = perform_operation(a, b, op)
-		except ZeroDivisionError as e:
-			print('Error:', e)
-			continue
-		print('Result:', result)
+    def calculate(self):
+        try:
+            a = float(self.a_var.get())
+            b = float(self.b_var.get())
+        except ValueError:
+            self.result_var.set('Enter valid numbers')
+            return
 
-
-def demo_mode():
-	samples = [
-		(5, 3, '+'),
-		(5, 3, '-'),
-		(5, 3, '*'),
-		(5, 0, '/'),
-		(10, 3, '%'),
-		(2, 8, '**')
-	]
-	for a, b, op in samples:
-		try:
-			res = perform_operation(a, b, op)
-			print(f'{a} {op} {b} = {res}')
-		except Exception as e:
-			print(f'{a} {op} {b} -> Error: {e}')
+        op = self.op_var.get()
+        try:
+            res = perform_operation(a, b, op)
+        except Exception as e:
+            self.result_var.set(f'Error: {e}')
+        else:
+            self.result_var.set(str(res))
 
 
 def main():
-	parser = argparse.ArgumentParser(description='Simple calculator')
-	parser.add_argument('--demo', action='store_true', help='Run demo operations and exit')
-	args = parser.parse_args()
-
-	if args.demo:
-		demo_mode()
-	else:
-		interactive_mode()
+    app = CalculatorGUI()
+    app.mainloop()
 
 
 if __name__ == '__main__':
-	main()
+    main()
