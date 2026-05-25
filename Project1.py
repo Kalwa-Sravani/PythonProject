@@ -1,12 +1,20 @@
-# Simple Python program to add two numbers
- 
-# Input numbers
-num1 = 5
-num2 = 7
- 
-# Add the numbers
-sum = num1 + num2
- 
-# Print the result
-print("The sum is:", sum)
-# Simple Python program to add two numbers
+# Simple Python program to add two numbers (keyboard input)
+
+def get_number(prompt):
+	while True:
+		try:
+			return float(input(prompt))
+		except ValueError:
+			print("Invalid input. Please enter a numeric value.")
+
+
+def main():
+	num1 = get_number("Enter the first number: ")
+	num2 = get_number("Enter the second number: ")
+
+	result = num1 + num2
+	print("The sum is:", result)
+
+
+if __name__ == "__main__":
+	main()
